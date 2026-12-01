@@ -17,3 +17,13 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./cpanel-deploy/
           server-dir: /public_html/
+    needs:
+      - engineering-preflight
+  engineering-preflight:
+    name: Pre-deployment engineering checks
+    if: github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/master') && (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master' && github.event.workflow_run.conclusion == 'success'))
+    permissions:
+      contents: read
+    uses: ./.github/workflows/engineering-gates.yml
+    with:
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
